@@ -1,15 +1,18 @@
-from typing import Annotated
+"""FastAPI entry point: creates the app and its routes."""
 
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI
 from sqlalchemy import text
-from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.routers import audit, auth, evaluations, submissions
+from app.security import Db
 
 app = FastAPI(title="AI Agent Output Evaluation and Audit Platform")
+for module in (auth, submissions, evaluations, audit):
+    app.include_router(module.router)
 
 
-@app.get("/api/health")
-def health(db: Annotated[Session, Depends(get_db)]) -> dict[str, str]:
+@app.get("/api/health", tags=["health"])
+def health(db: Db) -> dict[str, str]:
+    """Report ok only if the API can also reach the database."""
     db.execute(text("SELECT 1"))
     return {"status": "ok"}

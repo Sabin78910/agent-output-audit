@@ -1,3 +1,5 @@
+"""PostgreSQL connection and the session used by each request."""
+
 from collections.abc import Iterator
 
 from sqlalchemy import create_engine
@@ -10,9 +12,10 @@ SessionLocal = sessionmaker(bind=engine)
 
 
 class Base(DeclarativeBase):
-    pass
+    """Parent class of every table model."""
 
 
 def get_db() -> Iterator[Session]:
+    """Give one request its own session and close it when the request ends."""
     with SessionLocal() as db:
         yield db
